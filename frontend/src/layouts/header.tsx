@@ -7,6 +7,7 @@ import type { Task } from '@/app/tasks/types';
 import { RemindersDropdown } from './reminders';
 import { TopbarWater } from './topbar-water';
 import { HelpPopover } from './help';
+import { BoardInvitations } from './board-invitations';
 
 export function AppHeader({
     title,
@@ -92,6 +93,7 @@ export function AppHeader({
                     />
                 </div>
                 <RemindersDropdown tasks={tasks} today={today} onOpenTask={onOpenTask} />
+                <BoardInvitations />
                 <Link
                     to="/settings#notifications"
                     aria-label="Notification settings"

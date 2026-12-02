@@ -94,3 +94,34 @@ class Project(BaseModel):
 
     def __str__(self):
         return self.name
+
+    @classmethod
+    def accessible_to(cls, user):
+        return cls.objects.filter(
+            models.Q(owner=user)
+            | models.Q(
+                pk__in=ProjectInvitation.objects.filter(
+                    user=user, accepted_at__isnull=False
+                ).values("project_id")
+            )
+        )
+
+
+class ProjectInvitation(BaseModel):
+    project = models.ForeignKey(
+        Project, on_delete=models.CASCADE, related_name="invitations"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="board_invitations",
+    )
+    accepted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["project", "user"], name="project_invitation_user_unique"
+            ),
+        ]

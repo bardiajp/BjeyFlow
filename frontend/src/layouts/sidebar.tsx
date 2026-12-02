@@ -300,86 +300,86 @@ export function AppSidebar({
                 collapsed={collapsed}
             />
             <div
-                className="max-h-[min(30dvh,16rem)] w-full shrink-0 overflow-y-auto overscroll-contain [scrollbar-width:thin] lg:max-h-none lg:overflow-visible"
+                className="max-h-[min(30dvh,16rem)] w-full shrink-0 [scrollbar-width:thin] overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible"
                 role="region"
                 aria-label="Main navigation"
                 tabIndex={0}
             >
-            <nav className="grid w-full gap-1" aria-label="Task views">
-                <NavItem
-                    to="/inbox"
-                    collapsed={collapsed}
-                    icon={Inbox}
-                    label="Inbox"
-                    count={all?.length}
-                    onNavigate={onNavigate}
-                />
-                <NavItem
-                    to="/today"
-                    collapsed={collapsed}
-                    icon={WeatherIcon}
-                    label="Today"
-                    count={all?.filter((task) => task.due_date === today).length}
-                    onNavigate={onNavigate}
-                />
-                <NavItem
-                    to="/upcoming"
-                    collapsed={collapsed}
-                    icon={CalendarDays}
-                    label="Upcoming"
-                    count={
-                        all?.filter(
-                            (task) =>
-                                task.due_date &&
-                                task.due_date > today &&
-                                task.due_date <= addDays(today, 7)
-                        ).length
-                    }
-                    onNavigate={onNavigate}
-                />
-                <NavItem
-                    to="/completed"
-                    collapsed={collapsed}
-                    icon={CircleCheck}
-                    label="Completed"
-                    onNavigate={onNavigate}
-                />
-                <NavItem
-                    to="/goals"
-                    collapsed={collapsed}
-                    icon={Target}
-                    label="Goals"
-                    onNavigate={onNavigate}
-                />
-                <NavItem
-                    to="/league"
-                    collapsed={collapsed}
-                    icon={Trophy}
-                    label="League"
-                    onNavigate={onNavigate}
-                />
-                <NavItem
-                    to="/trash"
-                    collapsed={collapsed}
-                    icon={Trash2}
-                    label="Trash"
-                    onNavigate={onNavigate}
-                />
-            </nav>
-            {user && user.role !== 'user' && (
-                <nav
-                    aria-label="Workspace administration"
-                    className="mt-4 shrink-0 border-t border-slate-200/70 pt-3"
-                >
+                <nav className="grid w-full gap-1" aria-label="Task views">
                     <NavItem
-                        to="/admin"
+                        to="/inbox"
                         collapsed={collapsed}
-                        icon={ShieldCheck}
-                        label="Administration"
+                        icon={Inbox}
+                        label="Inbox"
+                        count={all?.length}
+                        onNavigate={onNavigate}
+                    />
+                    <NavItem
+                        to="/today"
+                        collapsed={collapsed}
+                        icon={WeatherIcon}
+                        label="Today"
+                        count={all?.filter((task) => task.due_date === today).length}
+                        onNavigate={onNavigate}
+                    />
+                    <NavItem
+                        to="/upcoming"
+                        collapsed={collapsed}
+                        icon={CalendarDays}
+                        label="Upcoming"
+                        count={
+                            all?.filter(
+                                (task) =>
+                                    task.due_date &&
+                                    task.due_date > today &&
+                                    task.due_date <= addDays(today, 7)
+                            ).length
+                        }
+                        onNavigate={onNavigate}
+                    />
+                    <NavItem
+                        to="/completed"
+                        collapsed={collapsed}
+                        icon={CircleCheck}
+                        label="Completed"
+                        onNavigate={onNavigate}
+                    />
+                    <NavItem
+                        to="/goals"
+                        collapsed={collapsed}
+                        icon={Target}
+                        label="Goals"
+                        onNavigate={onNavigate}
+                    />
+                    <NavItem
+                        to="/league"
+                        collapsed={collapsed}
+                        icon={Trophy}
+                        label="League"
+                        onNavigate={onNavigate}
+                    />
+                    <NavItem
+                        to="/trash"
+                        collapsed={collapsed}
+                        icon={Trash2}
+                        label="Trash"
                         onNavigate={onNavigate}
                     />
                 </nav>
-            )}
+                {user && user.role !== 'user' && (
+                    <nav
+                        aria-label="Workspace administration"
+                        className="mt-4 shrink-0 border-t border-slate-200/70 pt-3"
+                    >
+                        <NavItem
+                            to="/admin"
+                            collapsed={collapsed}
+                            icon={ShieldCheck}
+                            label="Administration"
+                            onNavigate={onNavigate}
+                        />
+                    </nav>
+                )}
             </div>
             <section className="mt-3 flex min-h-0 w-full flex-1 flex-col lg:mt-7">
                 <div
@@ -431,7 +431,7 @@ export function AppSidebar({
                                         project
                                         onNavigate={onNavigate}
                                     />
-                                    {!collapsed && (
+                                    {!collapsed && project.owner === user?.id && (
                                         <Button
                                             variant="ghost"
                                             size="icon-sm"

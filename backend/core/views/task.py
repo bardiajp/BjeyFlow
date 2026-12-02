@@ -10,8 +10,8 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from core.filters.task import TaskFilter
-from core.models import Task
-from core.permissions import IsProjectOwner
+from core.models import Project, Task
+from core.permissions import IsProjectMember
 from core.serializers.task import TaskCreateSerializer, TaskSerializer
 from core.services.task import task_service
 from core.services.xp import sync_task_xp
@@ -20,7 +20,7 @@ from core.serializers.reorder import TaskReorderSerializer
 
 
 class TaskViewSet(ModelViewSet):
-    permission_classes = (IsAuthenticated, IsProjectOwner)
+    permission_classes = (IsAuthenticated, IsProjectMember)
     lookup_value_converter = "uuid"
     filterset_class = TaskFilter
     ordering = ("position", "created_at", "id")
@@ -38,7 +38,7 @@ class TaskViewSet(ModelViewSet):
     def get_queryset(self):
         return (
             Task.objects.filter(
-                project__owner=self.request.user,
+                project__in=Project.accessible_to(self.request.user),
                 deleted_at__isnull=self.action not in {"trash", "restore", "permanent"},
             )
             .select_related("project")
@@ -63,7 +63,7 @@ class TaskViewSet(ModelViewSet):
         with transaction.atomic():
             task = get_object_or_404(
                 Task.objects.select_for_update().filter(
-                    project__owner=self.request.user, deleted_at__isnull=True
+                    project__in=Project.accessible_to(self.request.user), deleted_at__isnull=True
                 ),
                 pk=instance.pk,
             )
@@ -86,7 +86,7 @@ class TaskViewSet(ModelViewSet):
         with transaction.atomic():
             task = get_object_or_404(
                 Task.objects.select_for_update().filter(
-                    project__owner=request.user, deleted_at__isnull=False
+                    project__in=Project.accessible_to(request.user), deleted_at__isnull=False
                 ),
                 pk=kwargs["pk"],
             )
@@ -100,7 +100,7 @@ class TaskViewSet(ModelViewSet):
         with transaction.atomic():
             task = get_object_or_404(
                 Task.objects.select_for_update().filter(
-                    project__owner=request.user, deleted_at__isnull=False
+                    project__in=Project.accessible_to(request.user), deleted_at__isnull=False
                 ),
                 pk=kwargs["pk"],
             )

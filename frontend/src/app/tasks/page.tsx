@@ -36,6 +36,7 @@ import { WeatherIcon } from '@/components/weather-icon';
 import { PageTransition } from '@/components/page-transition';
 import { usePreferences } from '@/store/use-preferences';
 import { AccentTitle } from '@/components/accent-title';
+import { ShareBoard } from '@/app/projects/components/share';
 
 export default function TasksPage({ view }: { view: TaskView }) {
     const { projectId } = useParams();
@@ -151,15 +152,18 @@ export default function TasksPage({ view }: { view: TaskView }) {
                                 ? 'Finding a little focus for your day…'
                                 : description}
                         </p>
-                        {view === 'project' && project && (
-                            <Button
-                                variant="outline"
-                                className="mt-4 h-9 gap-2 rounded-xl text-xs"
-                                onClick={() => editProject(project.id)}
-                            >
-                                <Settings2 size={14} />
-                                {project.key} · Project details
-                            </Button>
+                        {view === 'project' && project && project.owner === user?.id && (
+                            <div className="flex flex-wrap gap-2">
+                                <Button
+                                    variant="outline"
+                                    className="mt-4 h-9 gap-2 rounded-xl text-xs"
+                                    onClick={() => editProject(project.id)}
+                                >
+                                    <Settings2 size={14} />
+                                    {project.key} · Project details
+                                </Button>
+                                <ShareBoard project={project} />
+                            </div>
                         )}
                     </div>
                     <div className="w-full shrink-0 rounded-xl border border-white bg-white/75 p-3 shadow-[0_3px_12px_-8px_#02304730] sm:w-60 sm:rounded-2xl sm:p-4 xl:w-64">

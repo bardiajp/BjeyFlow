@@ -6,8 +6,8 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from core.models import Task
-from core.permissions import IsProjectOwner
+from core.models import Project, Task
+from core.permissions import IsProjectMember
 from core.serializers.subtask import SubTaskSerializer
 from core.serializers.reorder import SubTaskReorderSerializer
 from core.services.reorder import reorder_subtasks
@@ -15,7 +15,7 @@ from core.services.reorder import reorder_subtasks
 
 class SubTaskViewSet(ModelViewSet):
     serializer_class = SubTaskSerializer
-    permission_classes = (IsAuthenticated, IsProjectOwner)
+    permission_classes = (IsAuthenticated, IsProjectMember)
     lookup_value_converter = "uuid"
     filterset_fields = ("is_completed",)
     search_fields = ("title",)
@@ -26,7 +26,7 @@ class SubTaskViewSet(ModelViewSet):
     def parent_task(self):
         return get_object_or_404(
             Task.objects.select_related("project").filter(
-                project__owner=self.request.user, deleted_at__isnull=True
+                project__in=Project.accessible_to(self.request.user), deleted_at__isnull=True
             ),
             pk=self.kwargs["task_pk"],
         )

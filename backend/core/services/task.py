@@ -9,6 +9,18 @@ from core.services.xp import sync_task_xp
 
 class TaskService:
     @staticmethod
+    def _assignee_for_project(project, assignee_id):
+        if assignee_id is None:
+            return None
+        members = project.members()
+        member_ids = {member.pk for member in members}
+        if len(members) < 2 or assignee_id not in member_ids:
+            raise ValidationError(
+                {"assignee_id": "Choose an active member of this shared project."}
+            )
+        return assignee_id
+
+    @staticmethod
     def _project_for_write(project, owner, current_project_id=None):
         project = get_object_or_404(
             Project.accessible_to(owner).select_for_update(), pk=project.pk
@@ -34,6 +46,9 @@ class TaskService:
         data = validated_data.copy()
         subtasks = data.pop("subtasks", [])
         data["project"] = self._project_for_write(data["project"], owner)
+        data["assignee_id"] = self._assignee_for_project(
+            data["project"], data.get("assignee_id")
+        )
         self._set_completion(data)
         instance = Task.objects.create(**data)
         sync_task_xp(instance, owner)
@@ -54,10 +69,18 @@ class TaskService:
             pk=instance.pk,
         )
         data = validated_data.copy()
+        previous_project_id = instance.project_id
         if "project" in data:
             data["project"] = self._project_for_write(
                 data["project"], owner, current_project_id=instance.project_id
             )
+        project = data.get("project", instance.project)
+        if "assignee_id" in data:
+            data["assignee_id"] = self._assignee_for_project(
+                project, data["assignee_id"]
+            )
+        elif previous_project_id != project.pk:
+            data["assignee_id"] = None
         for field in ("due_date", "due_time"):
             data.setdefault(field, getattr(instance, field))
         if data["due_time"] is not None and data["due_date"] is None:

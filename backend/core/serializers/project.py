@@ -2,11 +2,13 @@ from rest_framework import serializers
 
 from core.models import Project
 from core.services.project import project_service
+from core.serializers.project_member import ProjectMemberSerializer
 
 
 class ProjectSerializer(serializers.ModelSerializer):
     owner = serializers.UUIDField(source="owner_id", read_only=True)
     tasks_count = serializers.SerializerMethodField()
+    members = ProjectMemberSerializer(many=True, read_only=True)
 
     class Meta:
         model = Project
@@ -21,6 +23,7 @@ class ProjectSerializer(serializers.ModelSerializer):
             "position",
             "is_archived",
             "tasks_count",
+            "members",
             "created_at",
             "updated_at",
         )

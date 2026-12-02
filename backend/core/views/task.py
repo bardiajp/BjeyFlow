@@ -41,7 +41,7 @@ class TaskViewSet(ModelViewSet):
                 project__in=Project.accessible_to(self.request.user),
                 deleted_at__isnull=self.action not in {"trash", "restore", "permanent"},
             )
-            .select_related("project")
+            .select_related("project", "assignee")
             .prefetch_related("subtasks")
             .annotate(
                 task_key=Concat(
@@ -63,7 +63,8 @@ class TaskViewSet(ModelViewSet):
         with transaction.atomic():
             task = get_object_or_404(
                 Task.objects.select_for_update().filter(
-                    project__in=Project.accessible_to(self.request.user), deleted_at__isnull=True
+                    project__in=Project.accessible_to(self.request.user),
+                    deleted_at__isnull=True,
                 ),
                 pk=instance.pk,
             )
@@ -86,7 +87,8 @@ class TaskViewSet(ModelViewSet):
         with transaction.atomic():
             task = get_object_or_404(
                 Task.objects.select_for_update().filter(
-                    project__in=Project.accessible_to(request.user), deleted_at__isnull=False
+                    project__in=Project.accessible_to(request.user),
+                    deleted_at__isnull=False,
                 ),
                 pk=kwargs["pk"],
             )
@@ -100,7 +102,8 @@ class TaskViewSet(ModelViewSet):
         with transaction.atomic():
             task = get_object_or_404(
                 Task.objects.select_for_update().filter(
-                    project__in=Project.accessible_to(request.user), deleted_at__isnull=False
+                    project__in=Project.accessible_to(request.user),
+                    deleted_at__isnull=False,
                 ),
                 pk=kwargs["pk"],
             )

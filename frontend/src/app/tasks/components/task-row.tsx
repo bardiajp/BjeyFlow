@@ -141,9 +141,15 @@ export function TaskRow({
                         </span>
                         <span
                             className="text-foreground inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5"
-                            style={{ backgroundColor: `color-mix(in srgb, ${task.project_color || '#8ECAE6'} 22%, transparent)` }}
+                            style={{
+                                backgroundColor: `color-mix(in srgb, ${task.project_color || '#8ECAE6'} 22%, transparent)`,
+                            }}
                         >
-                            <ProjectIcon name={task.project_icon} size={13} color={task.project_color || '#8ECAE6'} />
+                            <ProjectIcon
+                                name={task.project_icon}
+                                size={13}
+                                color={task.project_color || '#8ECAE6'}
+                            />
                             <span>{task.project_name}</span>
                         </span>
                         {!board && task.status === 'in_progress' && (
@@ -160,11 +166,32 @@ export function TaskRow({
                         board && 'w-full flex-wrap justify-end border-t border-slate-100 pt-2.5'
                     )}
                 >
+                    {board && task.assignee && (
+                        <div className="mr-auto flex max-w-full min-w-0">
+                            <span
+                                title={`Assigned to ${task.assignee.display_name || task.assignee.username} (@${task.assignee.username})`}
+                                className="bg-primary/10 text-primary-foreground inline-flex max-w-full items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1 text-[10px]"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="bg-primary/25 flex size-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold"
+                                >
+                                    {(task.assignee.display_name || task.assignee.username)
+                                        .slice(0, 2)
+                                        .toUpperCase()}
+                                </span>
+                                <span className="truncate">
+                                    <span className="sr-only">Assigned to </span>
+                                    {task.assignee.display_name || task.assignee.username}
+                                </span>
+                            </span>
+                        </div>
+                    )}
                     {task.due_date && (
                         <span
                             className={cn(
                                 'mr-1 inline-flex items-center rounded-md px-1.5 py-1 text-[10px] whitespace-nowrap sm:text-[11px]',
-                                board && 'mr-auto',
+                                board && !task.assignee && 'mr-auto',
                                 task.due_date < today && !completed
                                     ? 'bg-rose-50 text-rose-500'
                                     : 'bg-slate-50 text-slate-500'

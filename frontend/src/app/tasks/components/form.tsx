@@ -90,6 +90,7 @@ export function TaskForm({
         defaultValues: {
             title: task?.title ?? '',
             project: task?.project ?? defaultProject,
+            assignee_id: task?.assignee?.id ?? '',
             description: task?.description ?? '',
             completion_note: task?.completion_note ?? '',
             priority: task?.priority ?? usePreferences.getState().defaultPriority,
@@ -104,14 +105,17 @@ export function TaskForm({
     const subtasks = watch('subtasks');
     const checklistItems = fields.map((field, index) => ({ ...field, ...subtasks[index] }));
     const dueDate = watch('due_date');
+    const projectId = watch('project');
+    const members = projects.find((project) => project.id === projectId)?.members ?? [];
     const availableProjects = projects.filter(
         (project) => !project.is_archived || project.id === task?.project
     );
     const mutation = useMutation({
         mutationFn: (values: TaskFormValues) => {
-            const { subtasks, due_date, due_time, ...rest } = values;
+            const { subtasks, due_date, due_time, assignee_id, ...rest } = values;
             const body: TaskInput = {
                 ...rest,
+                assignee_id: assignee_id || null,
                 due_date: due_date || null,
                 due_time: due_time || null,
             };
@@ -178,7 +182,11 @@ export function TaskForm({
                         render={({ field: { onChange, ...field } }) => (
                             <LabeledSelect
                                 {...field}
-                                onValueChange={onChange}
+                                onValueChange={(value) => {
+                                    onChange(value);
+                                    if (value !== projectId)
+                                        setValue('assignee_id', '', { shouldDirty: true });
+                                }}
                                 label="Project"
                                 placeholder="Choose a project"
                                 error={errors.project?.message}
@@ -200,6 +208,30 @@ export function TaskForm({
                             />
                         )}
                     />
+                    {members.length >= 2 && (
+                        <Controller
+                            name="assignee_id"
+                            control={control}
+                            render={({ field: { onChange, ...field } }) => (
+                                <LabeledSelect
+                                    {...field}
+                                    onValueChange={onChange}
+                                    label="Assignee"
+                                    placeholder="Unassigned"
+                                    error={errors.assignee_id?.message}
+                                    disabled={mutation.isPending}
+                                    options={[
+                                        { value: '', label: 'Unassigned' },
+                                        ...members.map((person) => ({
+                                            value: person.id,
+                                            label: person.display_name || person.username,
+                                            description: `@${person.username}`,
+                                        })),
+                                    ]}
+                                />
+                            )}
+                        />
+                    )}
                     <LabeledTextarea
                         label="Description"
                         placeholder="Add a little context…"

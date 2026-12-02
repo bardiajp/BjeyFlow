@@ -4,6 +4,7 @@ export const taskSchema = z
     .object({
         title: z.string().trim().min(1, 'What would you like to do?').max(255),
         project: z.uuid('Choose a project.'),
+        assignee_id: z.union([z.uuid(), z.literal('')]),
         description: z.string().trim(),
         completion_note: z.string().trim(),
         priority: z.enum(['low', 'normal', 'high', 'urgent']),

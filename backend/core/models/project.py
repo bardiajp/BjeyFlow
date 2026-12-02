@@ -95,6 +95,14 @@ class Project(BaseModel):
     def __str__(self):
         return self.name
 
+    def members(self):
+        users = [self.owner] + [
+            invitation.user
+            for invitation in self.invitations.all()
+            if invitation.accepted_at is not None
+        ]
+        return [user for user in users if user.is_active]
+
     @classmethod
     def accessible_to(cls, user):
         return cls.objects.filter(

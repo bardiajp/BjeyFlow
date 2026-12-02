@@ -8,7 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from core.models import Project, ProjectInvitation
+from core.models import Project, ProjectInvitation, Task
 from core.serializers.project_invitation import (
     InviteUserSerializer,
     ProjectInvitationSerializer,
@@ -31,8 +31,12 @@ class ProjectViewSet(ModelViewSet):
         projects = Project.accessible_to(self.request.user)
         if self.action not in {"list", "retrieve"}:
             projects = projects.filter(owner=self.request.user)
-        return projects.annotate(
-            tasks_count=Count("tasks", filter=Q(tasks__deleted_at__isnull=True))
+        return (
+            projects.select_related("owner")
+            .prefetch_related("invitations__user")
+            .annotate(
+                tasks_count=Count("tasks", filter=Q(tasks__deleted_at__isnull=True))
+            )
         )
 
     def get_permissions(self):
@@ -98,6 +102,9 @@ class ProjectViewSet(ModelViewSet):
     )
     def remove_invitation(self, request, invitation_pk, **kwargs):
         invitation = get_object_or_404(self.get_object().invitations, pk=invitation_pk)
+        Task.objects.filter(
+            project=invitation.project, assignee_id=invitation.user_id
+        ).update(assignee=None)
         invitation.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 

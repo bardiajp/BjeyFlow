@@ -17,6 +17,7 @@ export interface Task {
     number: number;
     identifier: string;
     project: string;
+    assignee: ProjectMember | null;
     milestone: string | null;
     project_name: string;
     project_color: string;
@@ -60,8 +61,8 @@ export type TaskInput = Pick<
     | 'status'
     | 'due_date'
     | 'due_time'
->;
+> & { assignee_id?: string | null };
 export type CreateTask = TaskInput & {
     subtasks: { title: string; position: number; is_completed?: boolean }[];
 };
-import type { ProjectIconName } from '@/app/projects/types';
+import type { ProjectIconName, ProjectMember } from '@/app/projects/types';

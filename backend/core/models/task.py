@@ -1,5 +1,6 @@
 from django.db import models, transaction
 from django.db.models import Q
+from django.conf import settings
 
 from .base import BaseModel
 
@@ -19,8 +20,19 @@ class Task(BaseModel):
     project = models.ForeignKey(
         "core.Project", on_delete=models.PROTECT, related_name="tasks"
     )
+    assignee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_tasks",
+    )
     milestone = models.ForeignKey(
-        "core.Milestone", on_delete=models.SET_NULL, related_name="tasks", null=True, blank=True
+        "core.Milestone",
+        on_delete=models.SET_NULL,
+        related_name="tasks",
+        null=True,
+        blank=True,
     )
     title = models.CharField(max_length=255)
     number = models.PositiveBigIntegerField(editable=False)

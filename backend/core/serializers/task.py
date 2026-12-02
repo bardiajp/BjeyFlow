@@ -3,6 +3,7 @@ from rest_framework import serializers
 from core.models import Milestone, Project, Task
 from core.serializers.subtask import SubTaskCreateSerializer, SubTaskSerializer
 from core.services.task import task_service
+from core.serializers.project_member import ProjectMemberSerializer
 
 
 class TaskSerializer(serializers.ModelSerializer):
@@ -13,18 +14,27 @@ class TaskSerializer(serializers.ModelSerializer):
     project_name = serializers.CharField(source="project.name", read_only=True)
     project_color = serializers.CharField(source="project.color", read_only=True)
     milestone = serializers.PrimaryKeyRelatedField(
-        queryset=Milestone.objects.none(), pk_field=serializers.UUIDField(), allow_null=True, required=False
+        queryset=Milestone.objects.none(),
+        pk_field=serializers.UUIDField(),
+        allow_null=True,
+        required=False,
     )
     project_icon = serializers.CharField(source="project.icon", read_only=True)
     subtasks = SubTaskSerializer(many=True, read_only=True)
     subtasks_count = serializers.SerializerMethodField()
     completed_subtasks_count = serializers.SerializerMethodField()
+    assignee = ProjectMemberSerializer(read_only=True)
+    assignee_id = serializers.UUIDField(
+        write_only=True, required=False, allow_null=True
+    )
 
     class Meta:
         model = Task
         fields = (
             "id",
             "project",
+            "assignee",
+            "assignee_id",
             "milestone",
             "project_name",
             "project_color",
@@ -62,7 +72,9 @@ class TaskSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if request and request.user.is_authenticated:
             fields["project"].queryset = Project.accessible_to(request.user)
-            fields["milestone"].queryset = Milestone.objects.filter(goal__owner=request.user)
+            fields["milestone"].queryset = Milestone.objects.filter(
+                goal__owner=request.user
+            )
         return fields
 
     def validate_project(self, project):
@@ -76,17 +88,34 @@ class TaskSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         if self.instance:
-            if "milestone" in attrs and self.instance.project.owner_id != self.context["request"].user.pk:
-                raise serializers.ValidationError({"milestone": "Only the board owner can change goal links."})
+            if (
+                "milestone" in attrs
+                and self.instance.project.owner_id != self.context["request"].user.pk
+            ):
+                raise serializers.ValidationError(
+                    {"milestone": "Only the board owner can change goal links."}
+                )
             project = attrs.get("project", self.instance.project)
             if project.owner_id != self.instance.project.owner_id:
-                raise serializers.ValidationError({"project": "Tasks can only move between boards with the same owner."})
+                raise serializers.ValidationError(
+                    {
+                        "project": "Tasks can only move between boards with the same owner."
+                    }
+                )
         milestone = attrs.get("milestone")
         project = attrs.get("project", self.instance.project if self.instance else None)
         if milestone and milestone.goal.owner_id != project.owner_id:
-            raise serializers.ValidationError({"milestone": "Goal links must belong to the board owner."})
-        if milestone and milestone.goal.is_archived and (self.instance is None or self.instance.milestone_id != milestone.pk):
-            raise serializers.ValidationError({"milestone": "Cannot add tasks to an archived goal."})
+            raise serializers.ValidationError(
+                {"milestone": "Goal links must belong to the board owner."}
+            )
+        if (
+            milestone
+            and milestone.goal.is_archived
+            and (self.instance is None or self.instance.milestone_id != milestone.pk)
+        ):
+            raise serializers.ValidationError(
+                {"milestone": "Cannot add tasks to an archived goal."}
+            )
         due_date = attrs.get("due_date", getattr(self.instance, "due_date", None))
         due_time = attrs.get("due_time", getattr(self.instance, "due_time", None))
         if due_time is not None and due_date is None:

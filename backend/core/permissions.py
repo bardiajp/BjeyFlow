@@ -12,3 +12,9 @@ class IsProjectOwner(BasePermission):
         if isinstance(obj, SubTask):
             return obj.task.project.owner_id == request.user.pk
         return False
+
+
+class IsProjectMember(BasePermission):
+    def has_object_permission(self, request, view, obj):
+        project = obj.project if isinstance(obj, Task) else obj.task.project
+        return Project.accessible_to(request.user).filter(pk=project.pk).exists()

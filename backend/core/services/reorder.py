@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from core.models import SubTask, Task
+from core.models import Project, SubTask, Task
 from core.services.task import task_service
 from core.services.xp import sync_task_xp
 
@@ -12,7 +12,7 @@ from core.services.xp import sync_task_xp
 def reorder_subtasks(owner, task_id, ids):
     task = get_object_or_404(
         Task.objects.select_for_update(of=("self",)).filter(
-            project__owner=owner, deleted_at__isnull=True
+            project__in=Project.accessible_to(owner), deleted_at__isnull=True
         ),
         pk=task_id,
     )
@@ -36,7 +36,7 @@ def reorder_tasks(owner, items):
     tasks = list(
         Task.objects.select_for_update(of=("self",))
         .filter(
-            project__owner=owner,
+            project__in=Project.accessible_to(owner),
             deleted_at__isnull=True,
             pk__in=[item["id"] for item in items],
         )

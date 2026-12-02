@@ -27,7 +27,7 @@ def sync_task_xp(task, owner):
     active = task.status == Task.Status.COMPLETED and task.deleted_at is None
     award = TaskXP.objects.filter(task=task).first()
     if award is None and active:
-        award = TaskXP.objects.create(owner=owner, task=task, priority=task.priority, amount=XP_BY_PRIORITY[task.priority])
+        award = TaskXP.objects.create(owner_id=task.project.owner_id, task=task, priority=task.priority, amount=XP_BY_PRIORITY[task.priority])
         XPEvent.objects.create(award=award, delta=award.amount)
     elif award is not None and award.active != active:
         award.active = active

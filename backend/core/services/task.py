@@ -11,7 +11,7 @@ class TaskService:
     @staticmethod
     def _project_for_write(project, owner, current_project_id=None):
         project = get_object_or_404(
-            Project.objects.select_for_update().filter(owner=owner), pk=project.pk
+            Project.accessible_to(owner).select_for_update(), pk=project.pk
         )
         if project.is_archived and project.pk != current_project_id:
             raise ValidationError(
@@ -49,7 +49,7 @@ class TaskService:
     def update_task(self, owner, instance, validated_data):
         instance = get_object_or_404(
             Task.objects.select_for_update().filter(
-                project__owner=owner, deleted_at__isnull=True
+                project__in=Project.accessible_to(owner), deleted_at__isnull=True
             ),
             pk=instance.pk,
         )
